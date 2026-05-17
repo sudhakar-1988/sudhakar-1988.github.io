@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sudhakar Prasad Dwivedi — Lead Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hud-blue: #00d4ff;
+    --hud-cyan: #00ffea;
+    --hud-orange: #ff6b35;
+    --hud-gold: #ffd700;
+    --hud-red: #ff2d55;
+    --bg-deep: #010813;
+    --bg-panel: rgba(0, 20, 45, 0.85);
+    --bg-card: rgba(0, 30, 60, 0.7);
+    --text-primary: #e8f4ff;
+    --text-secondary: #7ecfff;
+    --text-muted: #3a6080;
+    --glow-blue: 0 0 20px rgba(0, 212, 255, 0.4);
+    --glow-orange: 0 0 20px rgba(255, 107, 53, 0.5);
+    --border-hud: 1px solid rgba(0, 212, 255, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--hud-cyan);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 10000;
+    transform: translate(-50%, -50%);
+    transition: transform 0.08s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0, 212, 255, 0.6);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.2s, height 0.2s, opacity 0.2s;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0, 212, 255, 0.012) 3px,
+      rgba(0, 212, 255, 0.012) 4px
+    );
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  /* ANIMATED GRID BACKGROUND */
+  .grid-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* PARTICLES CANVAS */
+  #particles { position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+  /* MAIN WRAPPER */
+  .wrapper { position: relative; z-index: 2; max-width: 1300px; margin: 0 auto; padding: 0 40px; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 500;
+    padding: 18px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(1,8,19,0.95) 0%, transparent 100%);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.08);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--hud-cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .nav-logo::before {
+    content: 'SPD';
+    color: var(--hud-orange);
+    margin-right: 8px;
+  }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    text-decoration: none;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--hud-cyan);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+  .nav-links a:hover { color: var(--hud-cyan); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* STATUS BAR */
+  .status-bar {
+    position: fixed;
+    bottom: 24px; right: 40px;
+    z-index: 500;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+  .status-online {
+    color: var(--hud-cyan);
+    animation: blink 2s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 60px 60px;
+    position: relative;
+  }
+  .hero-content { max-width: 780px; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--hud-orange);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    padding: 8px 18px;
+    border: 1px solid rgba(255, 107, 53, 0.3);
+    background: rgba(255, 107, 53, 0.05);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--hud-orange);
+    border-radius: 50%;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+
+  .hero-name {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(36px, 5vw, 68px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    text-shadow: 0 0 40px rgba(0, 212, 255, 0.2);
+  }
+  .hero-name .accent { color: var(--hud-cyan); }
+
+  .hero-title-bar {
+    height: 3px;
+    width: 120px;
+    background: linear-gradient(90deg, var(--hud-orange), var(--hud-cyan));
+    margin: 18px 0 22px;
+    position: relative;
+  }
+  .hero-title-bar::after {
+    content: '';
+    position: absolute;
+    right: -8px; top: -3px;
+    width: 8px; height: 8px;
+    border: 2px solid var(--hud-cyan);
+    transform: rotate(45deg);
+  }
+
+  .hero-role {
+    font-family: 'Orbitron', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--hud-gold);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .hero-desc {
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-width: 560px;
+    margin-bottom: 40px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 44px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    position: relative;
+    padding: 16px 24px;
+    background: var(--bg-card);
+    border: var(--border-hud);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+  .hero-stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--hud-cyan);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--hud-orange), #ff4500);
+    color: white;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(255, 107, 53, 0.3);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 50px rgba(255, 107, 53, 0.6), 0 0 100px rgba(255, 107, 53, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 30px;
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    color: var(--hud-cyan);
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    background: rgba(0, 212, 255, 0.05);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover {
+    background: rgba(0, 212, 255, 0.1);
+    box-shadow: var(--glow-blue);
+    transform: translateY(-2px);
+  }
+
+  /* HUD CIRCLE DECORATION */
+  .hero-hud {
+    position: absolute;
+    right: -20px; top: 50%;
+    transform: translateY(-50%);
+    width: 460px; height: 460px;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  .hud-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 212, 255, 0.2);
+  }
+  .hud-ring:nth-child(1) {
+    width: 460px; height: 460px;
+    top: 0; left: 0;
+    animation: rotateSlow 30s linear infinite;
+    border-top-color: var(--hud-cyan);
+    border-right-color: transparent;
+  }
+  .hud-ring:nth-child(2) {
+    width: 360px; height: 360px;
+    top: 50px; left: 50px;
+    animation: rotateSlow 20s linear infinite reverse;
+    border-bottom-color: var(--hud-orange);
+    border-left-color: transparent;
+  }
+  .hud-ring:nth-child(3) {
+    width: 260px; height: 260px;
+    top: 100px; left: 100px;
+    animation: rotateSlow 12s linear infinite;
+    border-top-color: rgba(0,255,234,0.5);
+  }
+  .hud-core {
+    position: absolute;
+    width: 100px; height: 100px;
+    top: 180px; left: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 212, 255, 0.3) 0%, rgba(0, 212, 255, 0.05) 60%, transparent 70%);
+    animation: corePulse 3s ease-in-out infinite;
+    box-shadow: 0 0 40px rgba(0, 212, 255, 0.4), inset 0 0 20px rgba(0, 212, 255, 0.2);
+  }
+  @keyframes rotateSlow { to { transform: rotate(360deg); } }
+  @keyframes corePulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+
+  /* SECTION STYLES */
+  section {
+    padding: 100px 60px;
+    position: relative;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 60px;
+  }
+  .section-number {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--hud-orange);
+    letter-spacing: 2px;
+  }
+  .section-line {
+    height: 1px;
+    width: 60px;
+    background: linear-gradient(90deg, var(--hud-orange), transparent);
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .section-title .accent { color: var(--hud-cyan); }
+  .section-line-right {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.15));
+  }
+
+  /* SKILLS SECTION */
+  #skills { background: rgba(0, 5, 15, 0.5); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .skill-category {
+    background: var(--bg-card);
+    border: var(--border-hud);
+    padding: 28px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+    transition: all 0.4s;
+    overflow: hidden;
+  }
+  .skill-category::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--hud-cyan), transparent);
+    opacity: 0.6;
+  }
+  .skill-category::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(0, 212, 255, 0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .skill-category:hover { border-color: rgba(0, 212, 255, 0.5); transform: translateY(-4px); }
+  .skill-category:hover::after { opacity: 1; }
+
+  .skill-cat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--hud-orange);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .skill-cat-label::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--hud-orange);
+    display: inline-block;
+  }
+
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-tag {
+    padding: 5px 14px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hud-cyan);
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    background: rgba(0, 212, 255, 0.04);
+    letter-spacing: 1px;
+    position: relative;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .skill-tag:hover {
+    background: rgba(0, 212, 255, 0.12);
+    border-color: var(--hud-cyan);
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.25);
+    transform: scale(1.05);
+  }
+
+  /* EXPERIENCE TIMELINE */
+  #experience { }
+  .timeline { position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--hud-cyan), transparent);
+  }
+
+  .exp-item {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 40px;
+    margin-bottom: 50px;
+    padding-left: 40px;
+    position: relative;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.6s ease;
+  }
+  .exp-item.visible { opacity: 1; transform: translateX(0); }
+
+  .exp-item::before {
+    content: '';
+    position: absolute;
+    left: -5px; top: 24px;
+    width: 10px; height: 10px;
+    background: var(--hud-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.6);
+  }
+  .exp-item::after {
+    content: '';
+    position: absolute;
+    left: 5px; top: 29px;
+    height: 1px;
+    width: 30px;
+    background: rgba(0, 212, 255, 0.3);
+  }
+
+  .exp-meta { }
+  .exp-period {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--hud-orange);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .exp-company {
+    font-family: 'Orbitron', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--hud-gold);
+    margin-bottom: 4px;
+  }
+  .exp-location {
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .exp-content {
+    background: var(--bg-card);
+    border: var(--border-hud);
+    border-left: 2px solid var(--hud-cyan);
+    padding: 24px 28px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    transition: all 0.4s;
+  }
+  .exp-content:hover {
+    border-left-color: var(--hud-orange);
+    background: rgba(0, 40, 80, 0.8);
+  }
+  .exp-role {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+  .exp-desc {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* PROJECTS */
+  #projects { background: rgba(0, 5, 15, 0.5); }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .project-card {
+    background: var(--bg-card);
+    border: var(--border-hud);
+    padding: 32px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
+    transition: all 0.4s;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .project-card.visible { opacity: 1; transform: translateY(0); }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: -100%; left: -100%;
+    width: 300%; height: 300%;
+    background: radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.04) 0%, transparent 50%);
+    transition: all 0.6s;
+  }
+  .project-card:hover { border-color: rgba(0, 212, 255, 0.5); transform: translateY(-6px); }
+  .project-card:hover::before { top: -50%; left: -50%; }
+
+  .project-id {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--hud-orange);
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+  .project-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+    line-height: 1.3;
+  }
+  .project-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .project-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .project-tech span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--hud-gold);
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    background: rgba(255, 215, 0, 0.04);
+    padding: 3px 10px;
+    letter-spacing: 1px;
+  }
+
+  /* EDUCATION */
+  #education { }
+  .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+  .edu-card {
+    background: var(--bg-card);
+    border: var(--border-hud);
+    padding: 32px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+    transition: all 0.4s;
+  }
+  .edu-card:hover { border-color: rgba(255, 215, 0, 0.4); transform: translateY(-4px); }
+  .edu-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--hud-gold), transparent);
+  }
+
+  .edu-degree {
+    font-family: 'Orbitron', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--hud-gold);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .edu-field {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--hud-cyan);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .edu-uni {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .edu-icon {
+    font-size: 40px;
+    margin-bottom: 20px;
+    opacity: 0.6;
+  }
+
+  /* CONTACT */
+  #contact {
+    background: rgba(0, 5, 15, 0.5);
+    text-align: center;
+  }
+  .contact-grid {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 28px;
+    background: var(--bg-card);
+    border: var(--border-hud);
+    text-decoration: none;
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .contact-item:hover {
+    background: rgba(0, 212, 255, 0.1);
+    border-color: var(--hud-cyan);
+    box-shadow: var(--glow-blue);
+    color: var(--hud-cyan);
+    transform: translateY(-3px);
+  }
+  .contact-item .ci {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--hud-orange);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 60px;
+    border-top: 1px solid rgba(0, 212, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-sig {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+  .footer-sig span { color: var(--hud-cyan); }
+
+  /* REVEAL ANIMATIONS */
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* LOADING SCREEN */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-deep);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--hud-cyan);
+    margin-bottom: 30px;
+    letter-spacing: 8px;
+    animation: textGlow 1s ease-in-out infinite alternate;
+  }
+  @keyframes textGlow {
+    from { text-shadow: 0 0 10px rgba(0,212,255,0.3); }
+    to { text-shadow: 0 0 40px rgba(0,212,255,0.8), 0 0 80px rgba(0,212,255,0.4); }
+  }
+
+  .loader-bar {
+    width: 300px; height: 2px;
+    background: rgba(0, 212, 255, 0.15);
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .loader-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--hud-cyan), var(--hud-orange));
+    animation: load 2.5s ease forwards;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
+  }
+  @keyframes load { from { width: 0; } to { width: 100%; } }
+
+  .loader-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 4px;
+    animation: typeText 2.5s steps(30) forwards;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    #hero { padding: 120px 24px 60px; }
+    section { padding: 80px 24px; }
+    .hero-hud { display: none; }
+    .exp-item { grid-template-columns: 1fr; gap: 16px; }
+    .edu-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+    .wrapper { padding: 0 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">SPD</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loader-text">INITIALIZING SYSTEM . . .</div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- BACKGROUND -->
+<div class="grid-bg"></div>
+<canvas id="particles"></canvas>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-online">● SYSTEM ONLINE</div>
+  <div>BENGALURU, IN</div>
+  <div id="clock">00:00:00</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SUDHAKAR DWIVEDI</div>
+  <div class="nav-links">
+    <a href="#skills">SKILLS</a>
+    <a href="#experience">EXPERIENCE</a>
+    <a href="#projects">PROJECTS</a>
+    <a href="#education">EDUCATION</a>
+    <a href="#contact">CONTACT</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> LEAD ENGINEER · FULL STACK DEVELOPER</div>
+    <h1 class="hero-name">SUDHAKAR<br><span class="accent">PRASAD</span><br>DWIVEDI</h1>
+    <div class="hero-title-bar"></div>
+    <div class="hero-role">Ascendion · Bengaluru</div>
+    <p class="hero-desc">
+      Architecting scalable enterprise applications at the intersection of performance, 
+      accessibility, and clean design — 10+ years building the web's most demanding interfaces.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">10+</div>
+        <div class="hero-stat-label">Years of XP</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">7</div>
+        <div class="hero-stat-label">Companies</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">4</div>
+        <div class="hero-stat-label">Major Projects</div>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <button onclick="openContactModal()" class="btn-primary">▶ INITIATE CONTACT</button>
+      <a href="#experience" class="btn-secondary">◈ VIEW EXPERIENCE</a>
+    </div>
+  </div>
+  <div class="hero-hud">
+    <div class="hud-ring"></div>
+    <div class="hud-ring"></div>
+    <div class="hud-ring"></div>
+    <div class="hud-core"></div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-number">// 01</span>
+    <div class="section-line"></div>
+    <h2 class="section-title">TECH <span class="accent">STACK</span></h2>
+    <div class="section-line-right"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-category reveal">
+      <div class="skill-cat-label">Frontend</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Angular</span>
+        <span class="skill-tag">React.js</span>
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">TypeScript</span>
+        <span class="skill-tag">jQuery</span>
+        <span class="skill-tag">HTML5</span>
+        <span class="skill-tag">CSS3</span>
+        <span class="skill-tag">SASS</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-label">UI Frameworks</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Angular Material</span>
+        <span class="skill-tag">Bootstrap</span>
+        <span class="skill-tag">Material UI</span>
+        <span class="skill-tag">Redux</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-label">Backend</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Node.js</span>
+        <span class="skill-tag">Express.js</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-label">Tools & Methods</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Git</span>
+        <span class="skill-tag">Jira</span>
+        <span class="skill-tag">Jasmine</span>
+        <span class="skill-tag">Karma</span>
+        <span class="skill-tag">Agile Scrum</span>
+        <span class="skill-tag">CI/CD</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-label">Architecture</div>
+      <div class="skill-tags">
+        <span class="skill-tag">Micro Frontend</span>
+        <span class="skill-tag">Component-Based</span>
+        <span class="skill-tag">Modular Design</span>
+        <span class="skill-tag">RESTful API</span>
+        <span class="skill-tag">WebSocket</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-label">Other</div>
+      <div class="skill-tags">
+        <span class="skill-tag">WordPress</span>
+        <span class="skill-tag">Figma to HTML</span>
+        <span class="skill-tag">WCAG A11Y</span>
+        <span class="skill-tag">Figma</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <span class="section-number">// 02</span>
+    <div class="section-line"></div>
+    <h2 class="section-title">PROFESSIONAL <span class="accent">EXPERIENCE</span></h2>
+    <div class="section-line-right"></div>
+  </div>
+  <div class="timeline">
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">OCT 2025 — PRESENT</div>
+        <div class="exp-company">ASCENDION</div>
+        <div class="exp-location">Bengaluru, India</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Lead Engineer · Full Stack Developer</div>
+        <div class="exp-desc">Developed scalable and responsive enterprise web applications using Angular and React, implementing modular architecture, reusable UI components, WCAG accessibility standards, responsive design, and optimized performance through efficient state management, lazy loading, and rendering optimization.</div>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">APR 2025 — OCT 2025</div>
+        <div class="exp-company">ZENSAR</div>
+        <div class="exp-location">Bengaluru, India</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Technical Specialist · Full Stack Developer</div>
+        <div class="exp-desc">Engineered scalable enterprise-level UI applications using Angular and React, implementing reusable components and modular architecture while establishing frontend standards for responsive design, accessibility compliance, secure UI development, and optimizing performance through efficient rendering, state management, and API integration.</div>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">MAY 2024 — APR 2025</div>
+        <div class="exp-company">ADA</div>
+        <div class="exp-location">Bengaluru, India</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Senior Developer</div>
+        <div class="exp-desc">Built scalable and responsive web applications using Angular, React, Node.js, and Express.js, implementing modular architecture and reusable components while developing secure RESTful APIs and collaborating with cross-functional teams to deliver interactive dashboards and data-driven reporting solutions.</div>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">JUL 2022 — APR 2024</div>
+        <div class="exp-company">RANDSTAD</div>
+        <div class="exp-location">Bengaluru, India</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Senior Frontend Developer</div>
+        <div class="exp-desc">Engineered scalable and responsive web applications using Angular, React, Node.js, and Express.js, implementing modular architecture, reusable components, and efficient state management while optimizing frontend performance and delivering secure, production-ready solutions aligned with business requirements.</div>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">NOV 2021 — JUL 2022</div>
+        <div class="exp-company">MPHASIS</div>
+        <div class="exp-location">Bengaluru, India</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Senior Frontend Developer</div>
+        <div class="exp-desc">Built scalable and responsive web applications using Angular and React, delivering high-quality UI/UX while improving performance and maintainability through reusable components, modular architecture, and implementing WCAG accessibility standards with cross-browser compatibility.</div>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">JAN 2020 — NOV 2021</div>
+        <div class="exp-company">GALAXY WEBLINKS</div>
+        <div class="exp-location">Indore, India</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Senior Frontend Developer</div>
+        <div class="exp-desc">Built interactive and responsive web interfaces using Angular and React, ensuring cross-browser compatibility while developing high-performance frontend solutions through clean coding standards, reusable components, and modular development practices.</div>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-period">JUL 2015 — JAN 2020</div>
+        <div class="exp-company">SOFTBYTE</div>
+        <div class="exp-location">Indore, India</div>
+      </div>
+      <div class="exp-content">
+        <div class="exp-role">Frontend Developer</div>
+        <div class="exp-desc">Developed pixel-perfect and responsive web interfaces using HTML5, CSS3, and JavaScript, translating UI/UX designs into high-quality frontend implementations while improving performance and maintainability through code optimization, reusable components, and structured development practices.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <span class="section-number">// 03</span>
+    <div class="section-line"></div>
+    <h2 class="section-title">KEY <span class="accent">OPERATIONS</span></h2>
+    <div class="section-line-right"></div>
+  </div>
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-id">PROJECT · ALPHA-01</div>
+      <div class="project-name">BMP PLATFORM</div>
+      <div class="project-desc">Developed reusable global components using Angular 17 to improve code reusability across application modules, implemented real-time chat functionality using WebSocket for seamless communication, and optimized frontend performance and UI responsiveness to enhance user experience.</div>
+      <div class="project-tech">
+        <span>Angular 17</span>
+        <span>WebSocket</span>
+        <span>TypeScript</span>
+        <span>SASS</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-id">PROJECT · ALPHA-02</div>
+      <div class="project-name">GEN AI CHATBOT PLATFORM</div>
+      <div class="project-desc">Developed an AI-powered chatbot interface using Angular integrated with a vector database for intelligent document retrieval, collaborating with backend teams to implement chatbot workflows, query-matching algorithms, and dynamic contextual response generation.</div>
+      <div class="project-tech">
+        <span>Angular</span>
+        <span>Vector DB</span>
+        <span>AI Integration</span>
+        <span>WebAPI</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-id">PROJECT · BETA-01</div>
+      <div class="project-name">UCW APPLICATION</div>
+      <div class="project-desc">Developed a scalable AI chatbot application using React with reusable components, state management, and real-time conversation handling to deliver dynamic messaging and enhanced user experience.</div>
+      <div class="project-tech">
+        <span>React</span>
+        <span>Redux</span>
+        <span>Real-time</span>
+        <span>Node.js</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-id">PROJECT · BETA-02</div>
+      <div class="project-name">FEDEX PLATFORM</div>
+      <div class="project-desc">Developed scalable APIs and frontend modules to enable seamless integration between users, services, and enterprise systems while optimizing data processing and implementing secure communication between frontend and backend applications.</div>
+      <div class="project-tech">
+        <span>Angular</span>
+        <span>Express.js</span>
+        <span>RESTful API</span>
+        <span>Enterprise</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-header reveal">
+    <span class="section-number">// 04</span>
+    <div class="section-line"></div>
+    <h2 class="section-title">ACADEMIC <span class="accent">CORE</span></h2>
+    <div class="section-line-right"></div>
+  </div>
+  <div class="edu-grid">
+    <div class="edu-card reveal">
+      <div class="edu-icon">◎</div>
+      <div class="edu-degree">Master of Science</div>
+      <div class="edu-field">Computer Science</div>
+      <div class="edu-uni">Makhanlal Chaturvedi National University<br>Bhopal, India</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="edu-icon">◈</div>
+      <div class="edu-degree">Bachelor of Science</div>
+      <div class="edu-field">Computer Science</div>
+      <div class="edu-uni">Devi Ahilya Vishwavidyalaya (DAVV)<br>Indore, India</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal" style="justify-content: center;">
+    <span class="section-number">// 05</span>
+    <div class="section-line"></div>
+    <h2 class="section-title">OPEN <span class="accent">CHANNEL</span></h2>
+    <div class="section-line-right"></div>
+  </div>
+  <p class="reveal" style="color: var(--text-secondary); font-size: 17px; max-width: 500px; margin: 0 auto 40px; text-align: center;">
+    Ready to build the next generation of enterprise interfaces. Let's connect.
+  </p>
+  <div class="contact-grid reveal">
+    <a href="tel:+918103417578" class="contact-item">
+      <span class="ci">TEL</span>
+      <span>+91 8103417578</span>
+    </a>
+    <a href="mailto:sudhakardwivedi5@gmail.com" class="contact-item">
+      <span class="ci">MAIL</span>
+      <span>sudhakardwivedi5@gmail.com</span>
+    </a>
+    <a href="https://www.linkedin.com/in/sudhakar-dwivedi-60b827125/" target="_blank" rel="noopener noreferrer" class="contact-item">
+      <span class="ci">LKD</span>
+      <span>LinkedIn Profile</span>
+    </a>
+  </div>
+</section>
+
+<!-- CONTACT MODAL -->
+<div id="contactModal" style="display:none; position:fixed; inset:0; z-index:8000; align-items:center; justify-content:center;">
+  <div id="modalBackdrop" onclick="closeContactModal()" style="position:absolute; inset:0; background:rgba(1,8,19,0.92); backdrop-filter:blur(6px);"></div>
+  <div id="modalBox" style="
+    position:relative; z-index:1;
+    background: linear-gradient(135deg, rgba(0,20,45,0.98) 0%, rgba(0,10,25,0.99) 100%);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-top: 2px solid var(--hud-cyan);
+    padding: 48px 44px;
+    max-width: 540px; width: 90%;
+    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
+    transform: scale(0.88) translateY(24px);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+  ">
+    <button onclick="closeContactModal()" style="
+      position:absolute; top:18px; right:22px;
+      background:none; border:none; color:var(--text-muted);
+      font-family:'Share Tech Mono',monospace; font-size:18px;
+      cursor:none; transition:color 0.2s; line-height:1;
+    " onmouseenter="this.style.color='var(--hud-orange)'" onmouseleave="this.style.color='var(--text-muted)'">&times;</button>
+
+    <div style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--hud-orange); letter-spacing:4px; margin-bottom:8px;">// OPEN CHANNEL</div>
+    <h3 style="font-family:'Orbitron',monospace; font-size:22px; font-weight:700; color:var(--text-primary); margin-bottom:28px; letter-spacing:2px;">INITIATE CONTACT</h3>
+
+    <div id="formView">
+      <div style="margin-bottom:18px;">
+        <label style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--hud-orange); letter-spacing:3px; display:block; margin-bottom:8px;">YOUR NAME</label>
+        <input id="cName" type="text" placeholder="John Doe" style="
+          width:100%; padding:12px 16px;
+          background:rgba(0,212,255,0.04); border:1px solid rgba(0,212,255,0.2);
+          color:var(--text-primary); font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:500;
+          outline:none; transition:border-color 0.3s;
+        " onfocus="this.style.borderColor='rgba(0,212,255,0.6)'" onblur="this.style.borderColor='rgba(0,212,255,0.2)'">
+      </div>
+      <div style="margin-bottom:18px;">
+        <label style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--hud-orange); letter-spacing:3px; display:block; margin-bottom:8px;">YOUR EMAIL</label>
+        <input id="cEmail" type="email" placeholder="you@company.com" style="
+          width:100%; padding:12px 16px;
+          background:rgba(0,212,255,0.04); border:1px solid rgba(0,212,255,0.2);
+          color:var(--text-primary); font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:500;
+          outline:none; transition:border-color 0.3s;
+        " onfocus="this.style.borderColor='rgba(0,212,255,0.6)'" onblur="this.style.borderColor='rgba(0,212,255,0.2)'">
+      </div>
+      <div style="margin-bottom:28px;">
+        <label style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--hud-orange); letter-spacing:3px; display:block; margin-bottom:8px;">MESSAGE</label>
+        <textarea id="cMsg" rows="4" placeholder="Describe your project or opportunity..." style="
+          width:100%; padding:12px 16px; resize:none;
+          background:rgba(0,212,255,0.04); border:1px solid rgba(0,212,255,0.2);
+          color:var(--text-primary); font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:400;
+          outline:none; transition:border-color 0.3s; line-height:1.6;
+        " onfocus="this.style.borderColor='rgba(0,212,255,0.6)'" onblur="this.style.borderColor='rgba(0,212,255,0.2)'"></textarea>
+      </div>
+      <div id="formError" style="display:none; font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--hud-red); letter-spacing:2px; margin-bottom:14px;">⚠ ALL FIELDS REQUIRED</div>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <button onclick="submitForm()" style="
+          padding:14px 32px;
+          background:linear-gradient(135deg,var(--hud-orange),#ff4500);
+          border:none; color:white;
+          font-family:'Orbitron',monospace; font-size:12px; font-weight:700;
+          letter-spacing:2px; text-transform:uppercase;
+          clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+          cursor:none; transition:all 0.3s;
+          box-shadow:0 0 20px rgba(255,107,53,0.3);
+        " onmouseenter="this.style.boxShadow='0 0 40px rgba(255,107,53,0.6)'" onmouseleave="this.style.boxShadow='0 0 20px rgba(255,107,53,0.3)'">
+          TRANSMIT ▶
+        </button>
+        <a href="mailto:sudhakardwivedi5@gmail.com" style="
+          font-family:'Share Tech Mono',monospace; font-size:10px;
+          color:var(--text-muted); letter-spacing:2px; text-decoration:none;
+          transition:color 0.2s;
+        " onmouseenter="this.style.color='var(--hud-cyan)'" onmouseleave="this.style.color='var(--text-muted)'">
+          OR EMAIL DIRECTLY ↗
+        </a>
+      </div>
+    </div>
+
+    <div id="successView" style="display:none; text-align:center; padding:20px 0;">
+      <div style="font-size:48px; margin-bottom:18px; animation:corePulse 1.5s ease-in-out infinite;">◎</div>
+      <div style="font-family:'Orbitron',monospace; font-size:18px; font-weight:700; color:var(--hud-cyan); margin-bottom:10px; letter-spacing:2px;">TRANSMISSION SENT</div>
+      <div style="font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--text-muted); letter-spacing:2px; line-height:1.8;">
+        MESSAGE RECEIVED · RESPONSE INCOMING<br>
+        <span style="color:var(--hud-orange);">sudhakardwivedi5@gmail.com</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-sig">
+    &copy; 2025 <span>SUDHAKAR PRASAD DWIVEDI</span> — ALL SYSTEMS OPERATIONAL
+  </div>
+  <div class="footer-sig">
+    BENGALURU, INDIA · <span>LEAD ENGINEER</span>
+  </div>
+</footer>
+
+<script>
+// LOADER
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2800);
+});
+
+// CURSOR
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let cx = 0, cy = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  cx = e.clientX; cy = e.clientY;
+  cursor.style.left = cx + 'px';
+  cursor.style.top = cy + 'px';
+});
+
+(function animateRing() {
+  rx += (cx - rx) * 0.12;
+  ry += (cy - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+})();
+
+document.querySelectorAll('a, button, .skill-tag').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px';
+    cursor.style.height = '20px';
+    cursor.style.background = 'var(--hud-orange)';
+    cursorRing.style.width = '60px';
+    cursorRing.style.height = '60px';
+    cursorRing.style.opacity = '0.5';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px';
+    cursor.style.height = '12px';
+    cursor.style.background = 'var(--hud-cyan)';
+    cursorRing.style.width = '36px';
+    cursorRing.style.height = '36px';
+    cursorRing.style.opacity = '1';
+  });
+});
+
+// CLOCK
+function updateClock() {
+  const now = new Date();
+  const t = [now.getHours(), now.getMinutes(), now.getSeconds()]
+    .map(n => String(n).padStart(2, '0')).join(':');
+  document.getElementById('clock').textContent = t;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// PARTICLES
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+const particles = [];
+for (let i = 0; i < 60; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    size: Math.random() * 2 + 0.5,
+    opacity: Math.random() * 0.4 + 0.1
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0, 212, 255, ${p.opacity})`;
+    ctx.fill();
+  });
+
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0, 212, 255, ${0.06 * (1 - dist / 120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal, .exp-item, .project-card').forEach(el => {
+  observer.observe(el);
+});
+
+// CONTACT MODAL
+function openContactModal() {
+  const modal = document.getElementById('contactModal');
+  const box = document.getElementById('modalBox');
+  document.getElementById('formView').style.display = 'block';
+  document.getElementById('successView').style.display = 'none';
+  document.getElementById('formError').style.display = 'none';
+  modal.style.display = 'flex';
+  requestAnimationFrame(() => {
+    box.style.transform = 'scale(1) translateY(0)';
+    box.style.opacity = '1';
+  });
+  document.body.style.overflow = 'hidden';
+}
+
+function closeContactModal() {
+  const modal = document.getElementById('contactModal');
+  const box = document.getElementById('modalBox');
+  box.style.transform = 'scale(0.88) translateY(24px)';
+  box.style.opacity = '0';
+  setTimeout(() => {
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+  }, 350);
+}
+
+function submitForm() {
+  const name = document.getElementById('cName').value.trim();
+  const email = document.getElementById('cEmail').value.trim();
+  const msg = document.getElementById('cMsg').value.trim();
+  const err = document.getElementById('formError');
+  if (!name || !email || !msg) {
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  const mailto = `mailto:sudhakardwivedi5@gmail.com?subject=Portfolio Inquiry from ${encodeURIComponent(name)}&body=${encodeURIComponent('From: ' + name + '\nEmail: ' + email + '\n\n' + msg)}`;
+  window.location.href = mailto;
+  document.getElementById('formView').style.display = 'none';
+  document.getElementById('successView').style.display = 'block';
+  document.getElementById('cName').value = '';
+  document.getElementById('cEmail').value = '';
+  document.getElementById('cMsg').value = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeContactModal();
+});
+
+document.querySelectorAll('.project-card').forEach((card, i) => {
+  card.style.transitionDelay = (i * 0.1) + 's';
+});
+document.querySelectorAll('.exp-item').forEach((item, i) => {
+  item.style.transitionDelay = (i * 0.08) + 's';
+});
+</script>
+</body>
+</html>
